@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            background-image: url('/pictures/image3.png'); 
+            background-size: cover;
+            background-position: center;
+            color: black;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 920px;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        .dashboard-container {
+            background-color: white;
+            padding: 20px;
+            margin: 50px auto;
+            border-radius: 12px;
+            max-width: 1000px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: black;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #36454F;
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            background-color: white;
+        }
+
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .search-box input {
+            padding: 8px;
+            width: 250px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <h1>Admin Dashboard</h1>
+
+        <div class="search-box">
+            <input type="text" id="search" placeholder="Search data...">
+        </div>
+
+        <table id="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Gender</th>
+                    <th>Address</th>
+                    <th>Services</th>
+                    <th>Service Type</th>
+                </tr>
+            </thead>
+
+            <tbody id="table-body">
+                <tr><td colspan="7">Loading...</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <script>
+        function loadData() {
+            fetch('/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    let tbody = document.getElementById("table-body");
+                    tbody.innerHTML = "";
+
+                    data.forEach(item => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${item.email}</td>
+                                <td>${item.phone}</td>
+                                <td>${item.gender}</td>
+                                <td>${item.address}</td>
+                                <td>${item.services}</td>
+                                <td>${item.serviceType}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(() => {
+                    document.getElementById("table-body").innerHTML =
+                        `<tr><td colspan="7">Error loading data</td></tr>`;
+                });
+        }
+
+        document.getElementById("search").addEventListener("keyup", function () {
+            const value = this.value.toLowerCase();
+            document.querySelectorAll("#table-body tr").forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
+            });
+        });
+
+        loadData();
+    </script>
+
+</body>
+</html>
